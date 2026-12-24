@@ -1,7 +1,15 @@
 # Abatrack — Software de Telemetria da UERJ SATS
+
+![Versão](https://img.shields.io/badge/Vers%C3%A3o-1.6.1-64a12d)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![PyQt](https://img.shields.io/badge/PyQt-5.15-41CD52?logo=qt&logoColor=white)
+![Plataforma](https://img.shields.io/badge/Plataforma-Windows-lightgrey)
+![Gênero](https://img.shields.io/badge/G%C3%AAnero-Esta%C3%A7%C3%A3o%20de%20Solo-orange)
+![Licença](https://img.shields.io/badge/Licen%C3%A7a-GPL%20v3-blue)
+
 O Abatrack é um software de telemetria desenvolvido pela equipe de Computador de Bordo da UERJ SATS para visualização em tempo real dos dados transmitidos por rádio durante missões de nanossatélites.
 
- 🚀 **Funcionalidades — AbaTrack v1.4.0**
+ 🚀 **Funcionalidades**
  ---
 
 ## 📊 Visualização de Dados em Tempo Real
@@ -95,7 +103,11 @@ As métricas do edital (perda pelas lacunas do `seq` e latência de solo) são c
 <img width="1280" height="720" alt="Tela de imagens recebidas" src="https://github.com/user-attachments/assets/ebd6c9be-00a8-4f8c-b22b-b6d6a4ba2069" />
 
 
-### Tela 6: Bateria
+### Tela 6: Suprimento de Energia (Bateria)
+Janela para acompanhar o suprimento de energia do satélite durante a missão, aberta pelo botão com ícone de bateria.
+
+<img width="1530" height="810" alt="Tela de suprimento de energia, com dados simulados" src="docs/tela_bateria.png" />
+
 - Quatro gráficos: temperatura da bateria, tensão, corrente e temperatura do satélite
 - A temperatura da bateria é a média dos dois sensores. Se um sensor manda `-127` (falha), ele é descartado e vale só o outro. Se os dois falham, aquele pacote não entra no gráfico
 - Cartões embaixo, no mesmo estilo do GPS, com o último valor de cada gráfico e a potência (tensão × corrente, em W). O cartão da bateria mostra a média, a máxima e a mínima registradas e os valores dos dois sensores, e fica vermelho quando a média fica abaixo de 0 °C. O cartão da corrente mostra o valor atual, a máxima e a mínima
@@ -156,7 +168,7 @@ As métricas do edital (perda pelas lacunas do `seq` e latência de solo) são c
 
 ## ⚙️ Recursos Adicionais
 
-- Interface com 5 telas navegáveis por botões
+- Interface com 6 telas navegáveis por botões
 - Menu **Telas**: o usuário escolhe quais telas aparecem na barra de navegação (pelo menos uma fica sempre visível) e a escolha fica salva para a próxima vez que abrir o AbaTrack
 - Salvamento automático ao fechar (se houver dados)
 - Sistema de notificações toast para feedback ao usuário
