@@ -9,10 +9,10 @@
 
 O Abatrack é um software de telemetria desenvolvido pela equipe de Computador de Bordo da UERJ SATS para visualização em tempo real dos dados transmitidos por rádio durante missões de nanossatélites.
 
- 🚀 **Funcionalidades**
+ **Funcionalidades**
  ---
 
-## 📊 Visualização de Dados em Tempo Real
+##  Visualização de Dados em Tempo Real
 
 ### Tela 1 — Gráficos
 - Gráfico **Temperatura × Tempo** (dinâmico)
@@ -64,42 +64,6 @@ IMAGE_END
 
 A telemetria em texto (19 campos) pode vir intercalada com as imagens. O AbaTrack separa os dois sozinho, então basta conectar na COM da Heltec, sem programas extras nem portas virtuais.
 
-### Missão ADS-B: dados do Orange Pi
-
-O Orange Pi decodifica o ADS-B a bordo e manda as mensagens ao OBC. O OBC as repassa pelo LoRa e a base imprime cada uma na serial com o prefixo `ORANGE:`. O AbaTrack separa essas linhas da telemetria de sensor, guarda o estado e o rastro de cada aeronave e grava tudo num banco SQLite.
-
-| Linha | Formato | O que o AbaTrack faz |
-|-------|---------|----------------------|
-| Aeronave | `ORANGE:AC,<seq>,<ts>,<icao24>,<lat>,<lon>,<alt_ft>,<gs_kt>[,<rumo>]` | guarda a posição, o rastro (últimas 120 posições) e o rumo; sem rumo, calcula entre duas posições |
-| Estado do Orange | `ORANGE:STATUS,<estado>,<modo>,<uptime_s>,<temp_cpu_C>,<msgs_rx>,<msgs_validas>,<aeronaves>,<ac_enviados>,<lat_media_ms>,<lat_max_ms>[,<descartados_fila>,<descartados_tx>,<msgs_ident>,<msgs_pos>,<msgs_vel>,<relogio_ok>]` | guarda o último e todos no banco |
-| Estado do OBC | `ORANGE:OPSTATE,<estado>,<auto>,<concluida>,<ac_rx>,<ac_perdidos>,<linhas_ok>,<linhas_invalidas>` | idem |
-| Eventos e confirmações | `ORANGE:EVT,<tipo>[,...]`, `ORANGE:ACK,<comando>[,...]`, `ORANGE:NAK,<comando>[,<motivo>]` | guarda; o `ACK,START,<n>` define a sessão |
-| Aeronave clandestina | `ORANGE:VEREDITO,CLANDESTINA,<lat>,<lon>` | grava no banco e mostra latitude e longitude na linha de informações da foto |
-
-Qualquer outra linha `ORANGE:` é guardada no banco sem tratamento, e linhas malformadas são guardadas como inválidas, sem travar o programa. O formato antigo `DET,<foto>,<lat>,<lon>` (só clandestinas) continua aceito.
-
-Como o AbaTrack liga o veredito à foto:
-- O OBC só envia aeronaves clandestinas (e a foto delas) no CubeDesign 2026, então `CLANDESTINA` é o único veredito aceito. Qualquer outro fica no banco como linha inválida.
-- O veredito e a foto podem chegar em qualquer ordem. Cada veredito é ligado à foto sem veredito mais antiga que tenha chegado em até 180 segundos de diferença.
-- A associação é por ordem e tempo, porque nem o quadro de imagem nem o veredito trazem o número da foto. Se uma foto se perder no rádio, o veredito dela fica na contagem "sem foto" até a janela de tempo passar.
-
-#### Banco de dados do ADS-B
-
-- **Onde:** `dados_salvos/adsb/adsb_AAAA-MM-DD_HH-MM-SS.db`, ao lado do executável. O arquivo é criado quando chega a primeira linha do Orange, então outras missões não geram arquivo vazio.
-- **Linhas `missão:`:** a posição que chega como `missão: icao, lat, lon, alt` (sem seq nem hora do Orange) também é salva, na tabela `posicoes_missao` (ICAO, latitude, longitude, altitude, velocidade `gs` quando a linha traz e rumo estimado entre duas posições). Se a mesma posição acabou de chegar como `ORANGE:AC`, ela não é gravada de novo.
-- **Tabelas:** `aeronaves`, `posicoes_missao`, `status_orange`, `opstate`, `eventos`, `confirmacoes`, `vereditos`, `log_cru` e `meta`. O dicionário de dados completo fica em `ESQUEMA_adsb.md`, gravado na mesma pasta.
-- **Reprodutível:** a tabela `log_cru` guarda todas as linhas `ORANGE:` exatamente como chegaram, com a hora de chegada no PC, inclusive as malformadas. Dá para refazer qualquer análise a partir dela.
-- **Sem duplicados:** a tabela `aeronaves` ignora registros repetidos da mesma sessão e do mesmo `seq`, como os reenviados pelo `DUMP`.
-- **Sem travar a leitura:** a gravação roda numa thread própria, em lotes, e o arquivo `.db` já contém os dados durante a missão, então pode ser copiado sem fechar o AbaTrack.
-- **Duas horas por registro:** `ts` é a hora do Orange e `chegada` é a hora do PC. A latência de solo é a diferença, e só vale se o relógio do Orange foi acertado com `OP,TIME,<epoch>`.
-
-Exemplo de consulta, o trajeto de uma aeronave:
-```
-SELECT ts, lat, lon, alt_ft, rumo_graus FROM aeronaves WHERE icao24 = '40621D' ORDER BY ts;
-```
-
-As métricas do edital (perda pelas lacunas do `seq` e latência de solo) são calculadas por `aplicacao/metricas_adsb.py`. Se o OBC enviar só um registro por aeronave por janela, o `seq` tem saltos esperados e a perda deve ser medida por um contador de transmissão do OBC.
-
 <img width="1280" height="720" alt="Tela de imagens recebidas" src="https://github.com/user-attachments/assets/ebd6c9be-00a8-4f8c-b22b-b6d6a4ba2069" />
 
 
@@ -114,7 +78,7 @@ Janela para acompanhar o suprimento de energia do satélite durante a missão, a
 - Uma linha em 0 °C no gráfico da bateria marca o limite
 - A tela pode ser escondida pelo menu **Telas**
 
-## 📡 Comunicação Serial
+##  Comunicação Serial
 
 - Conexão e desconexão com Arduino via porta serial
 - Seleção de porta COM com atualização automática
@@ -126,7 +90,7 @@ Janela para acompanhar o suprimento de energia do satélite durante a missão, a
 - Detecção automática de erros de comunicação
 
 
-## 💾 Salvamento de Dados
+##  Salvamento de Dados
 
 ### Gravação contínua da telemetria
 - Cada pacote de telemetria é gravado num CSV **assim que chega** (e forçado para o disco), em `dados_salvos/telemetria/telemetria_AAAA-MM-DD_HH-MM-SS.csv`. Se o AbaTrack travar ou a serial cair, o que já chegou fica salvo. Um arquivo por execução
@@ -154,7 +118,7 @@ Janela para acompanhar o suprimento de energia do satélite durante a missão, a
 <img width="264" height="190" alt="Sistema de mapa personalizado" src="https://github.com/user-attachments/assets/d38a9d27-c687-452b-9fc6-781ba90e56fa" />
 
 
-## 📈 Monitoramento
+##  Monitoramento
 
 ### Painel de Telemetria do Rádio
 - Número de pacotes recebidos
@@ -166,7 +130,7 @@ Janela para acompanhar o suprimento de energia do satélite durante a missão, a
 
 ---
 
-## ⚙️ Recursos Adicionais
+##  Recursos Adicionais
 
 - Interface com 6 telas navegáveis por botões
 - Menu **Telas**: o usuário escolhe quais telas aparecem na barra de navegação (pelo menos uma fica sempre visível) e a escolha fica salva para a próxima vez que abrir o AbaTrack
@@ -177,7 +141,7 @@ Janela para acompanhar o suprimento de energia do satélite durante a missão, a
 - Ícones e logo da AbaTrack / AbaSat
 - Barra de menu completa com atalhos organizados
 
-## 📡 Dados Recebidos
+##  Dados Recebidos
 
 | Posição | Dado                    | Unidade / Descrição       | Coluna no CSV          |
 |---------|-------------------------|---------------------------|------------------------|
@@ -209,7 +173,7 @@ O arquivo gravado continuamente tem uma linha por pacote recebido, na ordem de c
 - os 19 campos da tabela acima, com os nomes da última coluna
 - `temp_bateria_media`: média dos dois sensores da bateria, em °C. Se um sensor mandou `-127` (falha), vale só o outro. Fica vazia se os dois falharam. Os valores originais continuam em `temp_bateria1` e `temp_bateria2`
 
-## ⚙️ Como Usar
+## Como Usar
 
 1. Conecte o rádio ao computador  
 2. Abra o AbaTrack  
@@ -220,7 +184,7 @@ O arquivo gravado continuamente tem uma linha por pacote recebido, na ordem de c
 7. Salve as imagens dos gráficos ou do mapa
 8. Veja e trate as imagens enviadas pelo satélite na Tela 5 (botão com ícone de foto)
 
-## 🛰️ Aplicação
+## Aplicação
 
 O AbaTrack é utilizado como software de apoio às missões da **UERJ SATS**, incluindo:
 
@@ -229,7 +193,7 @@ O AbaTrack é utilizado como software de apoio às missões da **UERJ SATS**, in
 - Campanhas de lançamento  
 - Operações em campo  
 
-## 👩‍💻 Desenvolvedores
+## Desenvolvedores
 
 Projeto desenvolvido em **2025** por:
 
